@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Login | Student Record Management System</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #F1F2F5;
+            color: #303236;
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            background: #FFFFFF;
+            padding: 30px;
+            border: 1px solid #D1D3D8;
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .login-header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #303236;
+            font-weight: 700;
+        }
+
+        .login-header p {
+            font-size: 0.9rem;
+            color: #666A70;
+            margin-bottom: 20px;
+        }
+
+        .login-icon {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 18px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #F1F2F5;
+            border: 1px solid #D1D3D8;
+            border-radius: 50%;
+            font-size: 30px;
+            color: #303236;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #303236;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #D1D3D8;
+            border-radius: 6px;
+            outline: none;
+            font-size: 14px;
+            color: #303236;
+            background: #FFFFFF;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-group input::placeholder {
+            color: #858991;
+        }
+
+        .form-group input:focus {
+            border-color: #303236;
+            box-shadow: 0 0 0 2px rgba(48, 50, 54, 0.12);
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 6px;
+            background: #303236;
+            color: #FFFFFF;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .login-button:hover {
+            background: #484B50;
+        }
+
+        .alert {
+            padding: 12px;
+            margin-bottom: 18px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .alert-error,
+        .alert-danger {
+            background: #FCE8EA;
+            color: #D62839;
+            border: 1px solid #D62839;
+        }
+
+        .alert-success {
+            background: #E5F6EB;
+            color: #187A3D;
+            border: 1px solid #B7E4C7;
+        }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 12px;
+            color: #666A70;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 25px 22px;
+            }
+
+            .login-header h1 {
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <!-- Login Header -->
+        <div class="login-header">
+
+            <div class="login-icon">
+                🎓
+            </div>
+
+            <h1>Admin Login</h1>
+
+            <p>Student Record Management System</p>
+
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- Login Form -->
+        <form method="POST">
+
+            <div class="form-group">
+
+                <label for="username">Username</label>
+
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Enter your username"
+                    autocomplete="username"
+                    required
+                    autofocus
+                >
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="password">Password</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+
+            </div>
+
+            <button type="submit" class="login-button">
+                Login
+            </button>
+
+        </form>
+
+        <!-- Footer -->
+        <div class="login-footer">
+            <p>Student Record Management System</p>
+            <p>Admin Access Only</p>
+        </div>
+
+    </div>
+
+</body>
+</html>

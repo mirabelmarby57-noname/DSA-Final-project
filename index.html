@@ -1,0 +1,402 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Record Management System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Dashboard Header -->
+    <header class="dashboard-header">
+        <div>
+            <h1>Student Record Management System</h1>
+            <p>Welcome, <strong>{{ username }}</strong></p>
+        </div>
+
+        <a href="{{ url_for('logout') }}" class="btn btn-danger btn-sm">
+            Logout
+        </a>
+    </header>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- Exact Student ID Search Result -->
+    {% if searched_student %}
+    <section class="result-card">
+
+        <h3>Student Record Found</h3>
+
+        <p>
+            <strong>Student ID:</strong>
+            {{ searched_student.id }}
+        </p>
+
+        <p>
+            <strong>Name:</strong>
+            {{ searched_student.name }}
+        </p>
+
+        <p>
+            <strong>GPA:</strong>
+            {{ "%.2f"|format(searched_student.gpa) }}
+        </p>
+
+        <a href="{{ url_for('index') }}"
+           class="btn btn-secondary btn-sm">
+            Clear Search
+        </a>
+
+    </section>
+    {% endif %}
+
+    <!-- Student Name Search Results -->
+    {% if name_search_results is not none %}
+    <section class="result-card">
+
+        <h3>Search Results for "{{ search_name }}"</h3>
+
+        <div class="table-wrap">
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Full Name</th>
+                        <th>GPA</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for match in name_search_results %}
+                    <tr>
+                        <td>{{ match.id }}</td>
+                        <td>{{ match.name }}</td>
+                        <td>{{ "%.2f"|format(match.gpa) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+        <a href="{{ url_for('index') }}"
+           class="btn btn-secondary btn-sm">
+            Close Search Results
+        </a>
+
+    </section>
+    {% endif %}
+
+    <!-- ADD STUDENT CONTAINER -->
+    <div class="grid-menu">
+
+        <section class="card">
+
+            {% if edit_student %}
+
+                <!-- UPDATE STUDENT -->
+                <h2>Update Student Record</h2>
+
+                <form method="POST" action="{{ url_for('index') }}">
+
+                    <input type="hidden"
+                           name="action"
+                           value="update">
+
+                    <input type="hidden"
+                           name="original_id"
+                           value="{{ edit_student.id }}">
+
+                    <label for="student_id">Student ID</label>
+
+                    <input
+                        id="student_id"
+                        type="text"
+                        name="student_id"
+                        value="{{ edit_student.id }}"
+                        required
+                    >
+
+                    <label for="name">Student Name</label>
+
+                    <input
+                        id="name"
+                        type="text"
+                        name="name"
+                        value="{{ edit_student.name }}"
+                        required
+                    >
+
+                    <label for="gpa">GPA</label>
+
+                    <input
+                        id="gpa"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        max="4"
+                        name="gpa"
+                        value="{{ '%.2f'|format(edit_student.gpa) }}"
+                        placeholder="Enter GPA (0.00 - 4.00)..."
+                        required
+                    >
+
+                    <div class="btn-group">
+
+                        <button type="submit" class="btn btn-primary">
+                            Save Changes
+                        </button>
+
+                        <a href="{{ url_for('index') }}"
+                           class="btn btn-secondary">
+                            Cancel
+                        </a>
+
+                    </div>
+
+                </form>
+
+            {% else %}
+
+                <!-- ADD STUDENT -->
+                <h2>Add a Student</h2>
+
+                <form method="POST" action="{{ url_for('index') }}">
+
+                    <input type="hidden"
+                           name="action"
+                           value="add">
+
+                    <label for="student_id">Student ID</label>
+
+                    <input
+                        id="student_id"
+                        type="text"
+                        name="student_id"
+                        placeholder="Enter Student ID..."
+                        required
+                    >
+
+                    <label for="name">Student Name</label>
+
+                    <input
+                        id="name"
+                        type="text"
+                        name="name"
+                        placeholder="Enter Student Name..."
+                        required
+                    >
+
+                    <label for="gpa">GPA</label>
+
+                    <input
+                        id="gpa"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        max="4"
+                        name="gpa"
+                        placeholder="Enter GPA (0.00 - 4.00)..."
+                        required
+                    >
+
+                    <button type="submit" class="btn btn-primary">
+                        Add Student
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </section>
+
+    </div>
+
+    <!-- SEARCH STUDENT CONTAINER -->
+    <section class="card search-container">
+
+        <h2>Search Student</h2>
+
+        <form method="GET"
+              action="{{ url_for('index') }}"
+              class="student-search-form">
+
+            <input type="hidden"
+                   name="action"
+                   value="search">
+
+            <input
+                type="text"
+                name="search_query"
+                placeholder="Enter Student Name or Student ID..."
+                value="{{ search_name if request.args.get('action') == 'search' else '' }}"
+                required
+            >
+
+            <button type="submit" class="btn btn-primary">
+                Search
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- STUDENT RECORDS LIST -->
+    <section class="card table-section">
+
+        <div class="table-header">
+
+            <div>
+                <h2>Student Records List</h2>
+
+                <span class="badge">
+                    Sorted by:
+                    <strong>{{ sort_label }}</strong>
+                </span>
+            </div>
+
+            <!-- SORTING OPTIONS -->
+            <div class="sort-controls">
+
+                <span>Sort / List By:</span>
+
+                <a href="{{ url_for('index', sort='id') }}"
+                   class="btn btn-sm {{ 'btn-primary' if sort_by == 'id' else 'btn-secondary' }}">
+                    List by ID
+                </a>
+
+                <a href="{{ url_for('index', sort='gpa') }}"
+                   class="btn btn-sm {{ 'btn-primary' if sort_by == 'gpa' else 'btn-secondary' }}">
+                    Sort by GPA
+                </a>
+
+                <a href="{{ url_for('index', sort='name') }}"
+                   class="btn btn-sm {{ 'btn-primary' if sort_by == 'name' else 'btn-secondary' }}">
+                    Sort by Name
+                </a>
+
+            </div>
+
+        </div>
+
+        {% if not display_list %}
+
+            <p class="empty-msg">
+                No student records available yet.
+                Add a student above to get started.
+            </p>
+
+        {% else %}
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>GPA</th>
+                            <th>Quick Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for student in display_list %}
+
+                        <tr>
+
+                            <td>
+                                <strong>{{ student.id }}</strong>
+                            </td>
+
+                            <td>{{ student.name }}</td>
+
+                            <td>
+                                {{ "%.2f"|format(student.gpa) }}
+                            </td>
+
+                            <td class="actions-cell">
+
+                                <!-- EDIT BUTTON -->
+                                <a
+                                    href="{{ url_for('index', action='edit', edit_id=student.id) }}"
+                                    class="btn btn-warning btn-xs"
+                                >
+                                    Edit
+                                </a>
+
+                                <!-- REMOVE BUTTON -->
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('index') }}"
+                                    onsubmit="return confirm('Remove student {{ student.name }}?');"
+                                >
+
+                                    <input
+                                        type="hidden"
+                                        name="action"
+                                        value="remove"
+                                    >
+
+                                    <input
+                                        type="hidden"
+                                        name="remove_id"
+                                        value="{{ student.id }}"
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        class="btn btn-danger btn-xs"
+                                    >
+                                        Remove
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+
+        <a href="{{ url_for('index') }}"
+           class="btn btn-secondary btn-sm">
+            Reset / Return to Main Menu
+        </a>
+
+    </footer>
+
+</div>
+
+</body>
+</html>
